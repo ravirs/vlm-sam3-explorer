@@ -29,7 +29,19 @@ def load_sam3():
 
 def main():
     st.title("VLM + SAM 3 Explorer")
-    st.markdown("Upload an image, analyze it with a VLM, and segment objects with SAM 3.")
+    
+    # Instructions
+    with st.expander("How to Use", expanded=True):
+        st.markdown("""
+        1. **Upload an Image**: Use the file uploader below to select an image (JPG, PNG).
+        2. **Analyze**: Click 'Analyze Image' in the sidebar to let the VLM describe the image and find concepts.
+        3. **Refine**: Edit the extracted concepts if needed.
+        4. **Segment**: Click 'Segment Objects' to generate masks using SAM 3.
+        5. **Settings**: Use the sidebar to adjust confidence thresholds and other parameters.
+        """)
+
+    # Main Area - File Uploader
+    uploaded_file = st.file_uploader("Choose an image...", type=["jpg", "png", "jpeg"])
 
     # Sidebar
     st.sidebar.header("Settings")
@@ -57,19 +69,14 @@ def main():
         if hasattr(sam3.processor, "confidence_threshold"):
              sam3.processor.confidence_threshold = confidence_threshold
 
-    # Main Area
-    uploaded_file = st.sidebar.file_uploader("Choose an image...", type=["jpg", "png", "jpeg"])
-
     if uploaded_file is not None:
         image = Image.open(uploaded_file).convert("RGB")
         
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            st.subheader("Original Image")
-            st.image(image, width="stretch")
+        # Layout: Image on top, then analysis results below
+        st.subheader("Original Image")
+        st.image(image, use_container_width=True)
 
-        # Analysis Section
+        # Analysis Section in Sidebar
         st.sidebar.subheader("Analysis")
         prompt = st.sidebar.text_input("VLM Prompt", "list the main objects in the image, separated by commas")
         
@@ -88,22 +95,37 @@ def main():
                 st.success("Analysis Complete!")
 
         if 'description' in st.session_state:
-            st.subheader("VLM Analysis")
-            st.write(f"**Description:** {st.session_state['description']}")
+            st.divider()
+            st.header("Results")
             
-            # Allow user to edit concepts
-            concepts_str = ", ".join(st.session_state['concepts'])
-            concepts_input = st.text_area("Extracted Concepts (Edit to refine segmentation)", value=concepts_str, help="Separate concepts by commas.")
+            col_analysis, col_segmentation = st.columns(2)
             
-            # Update session state concepts based on edit
-            if concepts_input:
-                st.session_state['concepts'] = [c.strip() for c in concepts_input.split(',') if c.strip()]
+            with col_analysis:
+                st.subheader("VLM Analysis")
+                st.info(f"**Description:** {st.session_state['description']}")
+                
+                # Allow user to edit concepts
+                concepts_str = ", ".join(st.session_state['concepts'])
+                concepts_input = st.text_area("Extracted Concepts (Edit to refine segmentation)", value=concepts_str, help="Separate concepts by commas.")
+                
+                # Update session state concepts based on edit
+                if concepts_input:
+                    st.session_state['concepts'] = [c.strip() for c in concepts_input.split(',') if c.strip()]
 
-            st.write(f"**Concepts to Segment:** {st.session_state['concepts']}")
+                st.write(f"**Concepts to Segment:** {st.session_state['concepts']}")
 
             # Segmentation Section
             if sam3:
-                if st.button("Segment Objects"):
+                # Move segment button to main area for better flow, or keep in sidebar? 
+                # User asked for UI improvements. Putting action buttons near the data they act on is usually better.
+                # But the prompt is in the sidebar. Let's keep the button in the sidebar for consistency with "Analyze", 
+                # OR move both to main. The request said "Move the browse file to the main page".
+                # Let's keep the "Segment Objects" button in the main area under the concepts to make it a linear flow.
+                
+                with col_analysis:
+                     do_segment = st.button("Segment Objects", type="primary")
+
+                if do_segment:
                     with st.spinner("Segmenting..."):
                         temp_path = "temp_image.jpg"
                         # Ensure temp image exists
@@ -122,9 +144,10 @@ def main():
                         sam3.visualize(temp_path, results, output_path=output_path)
                         
                         result_image = Image.open(output_path)
-                        with col2:
+                        
+                        with col_segmentation:
                             st.subheader("Segmented Image")
-                            st.image(result_image, width="stretch")
+                            st.image(result_image, use_container_width=True)
                         
                         # Measurements
                         if enable_measurements:
