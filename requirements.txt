@@ -1,0 +1,24 @@
+streamlit
+torch
+torchvision
+transformers
+accelerate
+Pillow
+numpy==1.26.4
+pandas
+matplotlib
+# SAM 3 Dependencies
+timm>=1.0.17
+tqdm
+ftfy
+regex
+iopath
+huggingface_hub
+einops
+decord 
+# Decord might be tricky on linux, but we need it or patch it out? 
+# The user's walkthrough says "we have patched the code to bypass triton and decord".
+# But sam3 imports might still try it? 
+# Sam3 pyproject.toml lists decord in [project.optional-dependencies] notebooks. Not main.
+# But sam3/model_builder.py imports it? No I didn't see it in my read. 
+# I will omit decord for now to save space/complexity, as we use image model.
