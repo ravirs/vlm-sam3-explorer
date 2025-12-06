@@ -7,7 +7,7 @@ import numpy as np
 
 # Add src to path so we can import engines
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src', 'sam3'))
+
 
 from src.vlm_engine import VLMEngine
 from src.sam3_engine import SAM3Engine

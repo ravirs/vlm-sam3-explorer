@@ -22,3 +22,4 @@ decord
 # Sam3 pyproject.toml lists decord in [project.optional-dependencies] notebooks. Not main.
 # But sam3/model_builder.py imports it? No I didn't see it in my read. 
 # I will omit decord for now to save space/complexity, as we use image model.
+./src/sam3
