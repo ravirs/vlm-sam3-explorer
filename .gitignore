@@ -7,3 +7,6 @@ output*.png
 temp_image.jpg
 .env
 .streamlit/secrets.toml
+src/sam3/assets/
+src/sam3/images/
+src/sam3/videos/
