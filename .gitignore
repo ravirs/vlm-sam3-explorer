@@ -6,3 +6,4 @@ data/
 output*.png
 temp_image.jpg
 .env
+.streamlit/secrets.toml
