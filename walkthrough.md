@@ -29,6 +29,12 @@ We have built a "Concept Segmentation Explorer" that combines the power of Visio
     python src/pipeline.py --image data/sample_image.jpg --vlm-only
     ```
 
+4.  **Run Streamlit App**:
+    To launch the interactive UI:
+    ```bash
+    streamlit run src/app.py
+    ```
+
 ## Expected Output
 - The script will print the VLM's description.
 - It will extract concepts (e.g., "cat", "sofa").
